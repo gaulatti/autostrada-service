@@ -35,6 +35,26 @@ delivery is blocked by:
 Merging a pull request runs CI only. It must not build, publish, restart, or
 replace the live service.
 
+## Findings engine
+
+`src/findings` reads stored PageSpeed reports and works out what made a page
+slower. It runs from the command line and needs neither the API nor a database:
+
+```sh
+npm run findings:extract -- <backup.sql> <bucket> <folder>
+npm run findings -- <folder>              # writes <folder>/findings.json
+npm run findings -- <folder> --shuffle=1  # should report 0 strong
+```
+
+It compares tests that loaded a resource with tests from the same day that
+didn't. Half of the tests pick the suspects and the other half try them, with a
+correction for how many were tried. Each finding is `strong`, `likely`,
+`not-proven`, `unexplained`, or `tool-changed` when unrelated sites moved
+together. The thresholds are in `RULES` in `engine.ts`.
+
+A resource that always comes with the real cause is indistinguishable from it,
+so confirm a finding by changing the page and measuring again.
+
 ## Local verification
 
 Local development still uses the historical Node/NestJS toolchain:
